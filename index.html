@@ -22,27 +22,58 @@
             <span aria-hidden="true">?</span>
           </button>
         </div>
+        <div class="mode-switch" role="group" aria-label="Game mode">
+          <label><input type="radio" name="game-mode" value="daily" checked><span>Daily</span></label>
+          <label><input type="radio" name="game-mode" value="free"><span>Free Play</span></label>
+          <label><input type="radio" name="game-mode" value="deck"><span><span aria-hidden="true">★</span> Deck Run</span></label>
+        </div>
       </nav>
     </header>
     <section id="game" class="view game-view" aria-label="Game">
       <div class="game-content">
+        <div class="board-toolbar">
+          <div class="puzzle-calendar" id="mode-details">
+            <p id="puzzle-mode">Daily puzzle</p>
+            <button id="open-calendar" class="icon-button" type="button" aria-label="Open puzzle calendar" title="Open puzzle calendar" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="16" rx="2"/>
+                <path d="M8 3v4m8-4v4M4 10h16m-12 4h2m4 0h2m-8 3h2"/>
+              </svg>
+            </button>
+          </div>
+          <div class="game-actions">
+            <button id="hint" class="icon-button" type="button" aria-label="Show a hint" title="Show a hint">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18h6m-5 3h4m-5-6c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7"/>
+              </svg>
+            </button>
+            <button type="button" id="sound" class="icon-button" aria-label="Sound effects" aria-pressed="true" title="Mute sound">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3z"/>
+                <path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>
+                <path class="sound-muted" d="m16 10 5 5m0-5-5 5"/>
+              </svg>
+            </button>
+            <div class="puzzle-actions" role="group" aria-label="Puzzle controls">
+              <button type="button" id="replay-puzzle" class="icon-button" aria-label="Restart puzzle" title="Restart puzzle" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6"/>
+                </svg>
+              </button>
+              <button type="button" id="new-puzzle" class="icon-button" aria-label="New puzzle" title="New puzzle" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c1.8 0 3.2-1.1 4.5-2.7M14.5 8.7C15.8 7.1 17.2 6 19 6h2m-3-3 3 3-3 3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
         <div class="board" id="puzzle-board">
           <div id="confetti" aria-hidden="true"></div>
           <div id="cards" class="cards" role="group" aria-label="Puzzle cards"></div>
           <p id="status" class="visually-hidden" role="status" aria-atomic="true"></p>
         </div>
-        <div class="game-actions">
-          <div class="hint-controls" role="group" aria-label="Hints">
-            <button id="hint" type="button" aria-label="Reveal a hint" title="Reveal a hint">
-              <span aria-hidden="true">💡</span>
-            </button>
-            <button id="clear-hint" type="button" aria-label="Clear hint" title="Clear hint" disabled>
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
-          <button type="button" id="refresh"><span aria-hidden="true">↻</span> Refresh puzzle</button>
-        </div>
-        <section class="solved" aria-labelledby="solved-title">
+        <section class="solved" id="found-panel" aria-labelledby="solved-title">
           <h2 id="solved-title">Found <span id="score">(0 / 6)</span></h2>
           <ol id="solved-sets" aria-label="Found sets"></ol>
         </section>
@@ -65,6 +96,8 @@
       <p>More than one feature can vary. Check each one on its own.</p>
       <div id="mixed-examples" class="examples"></div>
       <p>Cards stay on the board and can appear in multiple sets. Find all six distinct sets to solve the puzzle.</p>
+      <h2>Game modes</h2>
+      <p><strong>Daily</strong> and <strong>Free Play</strong> have six sets on a fixed board. In <strong>Deck Run</strong>, each set you find leaves the board. The game deals from an 81-card deck and adds extra cards when no set is available. The run ends when the deck is empty and the table has no more sets.</p>
       <section class="about" aria-labelledby="about-title">
         <h2 id="about-title">About Trio</h2>
         <p>I’m Luck. I made Trio as a fun project to learn software development and how to deploy a website. Find me on <a href="https://github.com/luckwei">GitHub</a> and <a href="https://www.linkedin.com/in/luckweicheong/">LinkedIn</a>.</p>
@@ -72,6 +105,21 @@
         <p>Trio has no affiliation with PlayMonster. <a href="https://playmonster.com/product/set/">Explore the original SET game</a>.</p>
       </section>
     </section>
+    <dialog id="calendar" aria-labelledby="calendar-title">
+      <div class="calendar-header">
+        <h2 id="calendar-title">Daily puzzles</h2>
+        <form method="dialog"><button type="submit" aria-label="Close calendar">×</button></form>
+      </div>
+      <div class="calendar-header">
+        <button id="calendar-prev" type="button" aria-label="Previous month">‹</button>
+        <p id="calendar-month" aria-live="polite"></p>
+        <button id="calendar-next" type="button" aria-label="Next month">›</button>
+      </div>
+      <div class="calendar-grid" aria-hidden="true">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div id="calendar-days" class="calendar-grid" aria-label="Puzzle dates"></div>
+    </dialog>
   </main>
 </body>
 </html>
