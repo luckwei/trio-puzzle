@@ -87,7 +87,7 @@ function findSets(cards, limit = Infinity) {
 }
 
 function orderCards(cards) {
-  cards.sort(({ features: [colorA, shapeA, fillA, countA] },
+  return cards.sort(({ features: [colorA, shapeA, fillA, countA] },
     { features: [colorB, shapeB, fillB, countB] }) =>
     countA - countB || fillA - fillB || colorA - colorB || shapeA - shapeB
   );
@@ -105,16 +105,13 @@ function generatePuzzle(previous = [], random = Math.random) {
     const cards = pool.slice(0, boardSize);
     if (setKey(cards) === previousKey) continue;
     const solutions = findSets(cards, goal + 1);
-    if (solutions.size === goal) {
-      orderCards(cards);
-      return { cards, solutions };
-    }
+    if (solutions.size === goal) return { cards, solutions };
   }
 
   // Both fallback boards contain exactly six sets and differ from each other.
   const fallbackIds = [
-    [6, 24, 69, 10, 31, 40, 25, 79, 56, 5, 59, 62],
-    [27, 57, 33, 28, 4, 58, 76, 79, 11, 68, 8, 17]
+    [56, 24, 10, 62, 5, 40, 79, 6, 59, 31, 69, 25],
+    [11, 76, 28, 57, 17, 79, 4, 33, 68, 27, 8, 58]
   ];
   const cards = fallbackIds.map(ids => ids.map(id => deck[id]))
     .find(candidate => setKey(candidate) !== previousKey);
@@ -453,15 +450,13 @@ function finishDeckTurn(trio) {
 
 function showSolvedSet(trio, animate = true) {
   const row = solvedSets.children[found.size - 1];
-  puzzle.cards.forEach((card, index) => {
-    if (trio.includes(card)) {
-      const preview = document.createElement("span");
-      preview.className = "card-face preview";
-      preview.setAttribute("role", "img");
-      renderCard(preview, card, index);
-      row.append(preview);
-    }
-  });
+  for (const card of orderCards([...trio])) {
+    const preview = document.createElement("span");
+    preview.className = "card-face preview";
+    preview.setAttribute("role", "img");
+    renderCard(preview, card, puzzle.cards.indexOf(card));
+    row.append(preview);
+  }
 
   row.removeAttribute("aria-hidden");
   row.classList.add("filled");

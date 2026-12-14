@@ -7,7 +7,7 @@ Keep this record alongside the game. When the user requests a change or endorses
 - Give the player 12 cards with exactly six distinct sets. Apply the SET rule independently to number, shading, color, and shape. For each feature, all three values must match or all three must differ.
 - Keep the cards in place as sets are found. A card can belong to several sets. Let the player choose New puzzle in Free Play to deal a different board. Use a looping arrow for Restart and crossed shuffle arrows for a new puzzle or deck. Enable Restart once the player has found a set. Reset to the same cards in the same order and give a brief visual acknowledgement.
 - Reserve six visible slots beneath “Found” from the start so the board stays steady as progress grows. Reveal each found trio in the next slot with a one-by-one rise. Keep the count in parentheses.
-- Group the cards visually so patterns are easier to scan. Sort by number from one to three, then by shading from outline to striped to solid, then by color and shape in preset order.
+- Keep the main board in shuffled deal order. Within each found trio, sort by number from one to three, then by shading from outline to striped to solid, then by color and shape in preset order.
 
 ## Game modes
 
