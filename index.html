@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trio · Card puzzle</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <nav aria-label="Trio">
+        <button class="brand" type="button" data-view="game" aria-controls="game" aria-current="page" aria-label="Trio game">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> Trio
+        </button>
+        <div class="nav-actions">
+          <button type="button" data-view="settings" aria-controls="settings" aria-label="Card settings" title="Card settings">
+            <span aria-hidden="true">⚙</span>
+          </button>
+          <button type="button" data-view="help" aria-controls="help" aria-label="How to play" title="How to play">
+            <span aria-hidden="true">?</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+    <section id="game" class="view game-view" aria-label="Game">
+      <div class="game-content">
+        <div class="board" id="puzzle-board">
+          <div id="confetti" aria-hidden="true"></div>
+          <div id="cards" class="cards" role="group" aria-label="Puzzle cards"></div>
+          <p id="status" class="visually-hidden" role="status" aria-atomic="true"></p>
+        </div>
+        <div class="game-actions">
+          <div class="hint-controls" role="group" aria-label="Hints">
+            <button id="hint" type="button" aria-label="Reveal a hint" title="Reveal a hint">
+              <span aria-hidden="true">💡</span>
+            </button>
+            <button id="clear-hint" type="button" aria-label="Clear hint" title="Clear hint" disabled>
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          <button type="button" id="refresh"><span aria-hidden="true">↻</span> Refresh puzzle</button>
+        </div>
+        <section class="solved" aria-labelledby="solved-title">
+          <h2 id="solved-title">Found <span id="score">(0 / 6)</span></h2>
+          <ol id="solved-sets" aria-label="Found sets"></ol>
+        </section>
+      </div>
+    </section>
+    <section id="settings" class="view secondary-view" aria-labelledby="settings-title" hidden>
+      <h1 id="settings-title">Card settings</h1>
+      <fieldset class="appearance">
+        <legend>Card preset</legend>
+        <div id="appearance" class="preset-options"></div>
+      </fieldset>
+    </section>
+    <section id="help" class="view secondary-view" aria-labelledby="help-title" hidden>
+      <h1 id="help-title">How to play</h1>
+      <p>Pick three cards. Check number, shading, color, and shape separately. For each feature, all three values must match or all three must differ. If exactly two cards match on any feature, the trio fails.</p>
+      <h2>Change one feature</h2>
+      <p>In each example, the other three features stay the same.</p>
+      <div id="single-examples" class="examples"></div>
+      <h2>Combine different features</h2>
+      <p>More than one feature can vary. Check each one on its own.</p>
+      <div id="mixed-examples" class="examples"></div>
+      <p>Cards stay on the board and can appear in multiple sets. Find all six distinct sets to solve the puzzle.</p>
+      <section class="about" aria-labelledby="about-title">
+        <h2 id="about-title">About Trio</h2>
+        <p>I’m Luck. I made Trio as a fun project to learn software development and how to deploy a website. Find me on <a href="https://github.com/luckwei">GitHub</a> and <a href="https://www.linkedin.com/in/luckweicheong/">LinkedIn</a>.</p>
+        <p>Trio is inspired by Marsha Jean Falco’s card game SET®. It turns the original matching rule into a solo challenge with six sets to find on a fixed board.</p>
+        <p>Trio has no affiliation with PlayMonster. <a href="https://playmonster.com/product/set/">Explore the original SET game</a>.</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
