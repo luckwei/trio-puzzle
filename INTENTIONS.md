@@ -31,7 +31,7 @@ Keep this record alongside the game. When the user requests a change or endorses
 ## A place for each activity
 
 - Keep the game centered on large screens. Use a compact three-column board on portrait phones and a four-column board in short landscape layouts. Aim to fit play on one screen while allowing scroll when a viewport or larger text needs extra space. Use a near-white page background and the original soft-purple board, with a deeper gold for completion.
-- Use three separate screens. The Trio logo returns to play, a gear opens card settings, and a question mark opens How to play. Switching screens keeps the current puzzle and player progress intact.
+- Use three separate screens. Use the three-shape Trio mark in the header and browser tab, and use “Trio” as the page title. The Trio logo returns to play, a gear opens card settings, and a question mark opens How to play. Switching screens keeps the current puzzle and player progress intact.
 - Put the lightbulb, sound toggle, and puzzle controls in one toolbar directly above the board. Keep the daily date beside the calendar icon. Keep the header for navigation. On a new deal, move a diagonal bounce from the upper left across the board. Keep each old card visible until the wave reaches it, then swap it for the new card during its transition. Honor reduced-motion preferences.
 
 ## Presets and learning
