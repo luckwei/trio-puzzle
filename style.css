@@ -319,6 +319,17 @@ h2 { font-size: 1rem; margin: 0; }
 .preset-samples .preview { gap: 2px; border: 1px solid var(--line); padding-inline: 0; }
 .preset-samples .symbol { flex-shrink: 0; }
 
+.shortcut-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  width: fit-content;
+  cursor: pointer;
+}
+.shortcut-setting input { accent-color: var(--accent); }
+.shortcut-setting kbd { font: inherit; font-weight: 700; }
+
 .board.complete {
   background: #ffe4a0;
   border-color: #e5c775;

@@ -6,7 +6,6 @@ const presets = {
   trio: { name: "Trio", colors: ["teal", "coral", "violet"], shapes: ["circle", "square", "diamond"] },
   orchard: { name: "Orchard", colors: ["blue", "orange", "magenta"], shapes: ["capsule", "leaf", "arch"] }
 };
-let activePreset = presets.trio;
 const fills = ["outline", "striped", "solid"];
 
 const symbolPaths = {
@@ -223,6 +222,33 @@ function writeStorage(key, value) {
     // The game still works when browser storage is unavailable.
   }
 }
+
+const savedPreset = readStorage("trio-preset", "trio");
+let activePreset = Object.hasOwn(presets, savedPreset) ? presets[savedPreset] : presets.trio;
+
+const cheatHotkey = document.querySelector("#cheat-hotkey");
+cheatHotkey.checked = readStorage("trio-cheat-hotkey", false) === true;
+cheatHotkey.addEventListener("change", () => {
+  writeStorage("trio-cheat-hotkey", cheatHotkey.checked);
+});
+
+document.addEventListener("keydown", event => {
+  if (!cheatHotkey.checked || document.querySelector("#game").hidden || calendar.open ||
+      dealing || isComplete() || event.defaultPrevented || event.repeat || event.isComposing ||
+      event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== "s" ||
+      event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+
+  const key = [...puzzle.solutions].find(solution => !found.has(solution));
+  if (!key) return;
+  event.preventDefault();
+  for (const button of selected.values()) button.setAttribute("aria-pressed", "false");
+  selected.clear();
+  updateBlockedCard();
+  const ids = key.split(",").map(Number);
+  puzzle.cards.forEach((card, index) => {
+    if (ids.includes(card.id)) chooseCard(card, board.children[index]);
+  });
+});
 
 const progressKey = "trio-daily-v1-progress";
 const dailyProgress = readStorage(progressKey, {});
@@ -590,6 +616,7 @@ for (const [key, preset] of Object.entries(presets)) {
   radio.addEventListener("change", () => {
     if (!radio.checked) return;
     activePreset = preset;
+    writeStorage("trio-preset", key);
     updateAppearance();
   });
 

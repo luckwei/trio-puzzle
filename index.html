@@ -16,7 +16,7 @@
           <img class="brand-mark" src="logo.svg" width="28" height="28" alt=""> Trio
         </button>
         <div class="nav-actions">
-          <button type="button" data-view="settings" aria-controls="settings" aria-label="Card settings" title="Card settings">
+          <button type="button" data-view="settings" aria-controls="settings" aria-label="Settings" title="Settings">
             <span aria-hidden="true">⚙</span>
           </button>
           <button type="button" data-view="help" aria-controls="help" aria-label="How to play" title="How to play">
@@ -81,11 +81,15 @@
       </div>
     </section>
     <section id="settings" class="view secondary-view" aria-labelledby="settings-title" hidden>
-      <h1 id="settings-title">Card settings</h1>
+      <h1 id="settings-title">Settings</h1>
       <fieldset class="appearance">
         <legend>Card preset</legend>
         <div id="appearance" class="preset-options"></div>
       </fieldset>
+      <label class="shortcut-setting">
+        <input id="cheat-hotkey" type="checkbox">
+        <span>Enable cheat shortcut (<kbd>S</kbd> solves one set)</span>
+      </label>
     </section>
     <section id="help" class="view secondary-view" aria-labelledby="help-title" hidden>
       <h1 id="help-title">How to play</h1>
