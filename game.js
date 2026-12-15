@@ -127,6 +127,22 @@ function dealDeckBoard(cards, stock) {
   return solutions;
 }
 
+function advanceDeckBoard(cards, trio, stock) {
+  const slots = cards.map(card => trio.includes(card) ? null : card);
+  const replacements = stock.splice(0, Math.max(0, boardSize - (cards.length - trio.length)));
+  for (let index = 0; index < slots.length && replacements.length; index++) {
+    if (!slots[index]) slots[index] = replacements.shift();
+  }
+
+  // When slots cannot be refilled, move only trailing cards into the gaps.
+  for (let index = 0; index < slots.length; index++) {
+    if (slots[index]) continue;
+    while (slots.length > index && !slots[slots.length - 1]) slots.pop();
+    if (index < slots.length) slots[index] = slots.pop();
+  }
+  return { cards: slots, solutions: dealDeckBoard(slots, stock) };
+}
+
 function startDeckRun(order) {
   if (!order) {
     order = [...deck];
@@ -170,6 +186,7 @@ function dailyPuzzle(dateKey) {
   return generatePuzzle([], random);
 }
 
+const gameContent = document.querySelector(".game-content");
 const board = document.querySelector("#cards");
 const puzzleBoard = document.querySelector("#puzzle-board");
 const confetti = document.querySelector("#confetti");
@@ -218,8 +235,9 @@ function readStorage(key, fallback) {
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // The game still works when browser storage is unavailable.
+    return false;
   }
 }
 
@@ -233,7 +251,7 @@ cheatHotkey.addEventListener("change", () => {
 });
 
 document.addEventListener("keydown", event => {
-  if (!cheatHotkey.checked || document.querySelector("#game").hidden || calendar.open ||
+  if (!cheatHotkey.checked || document.querySelector("dialog[open]") ||
       dealing || isComplete() || event.defaultPrevented || event.repeat || event.isComposing ||
       event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== "s" ||
       event.target.closest?.("input, textarea, select, [contenteditable]")) return;
@@ -260,6 +278,113 @@ function saveProgress() {
   };
   writeStorage(progressKey, dailyProgress);
 }
+
+const savePrefix = "TRIO1.";
+const maxSaveLength = 1000000;
+const saveText = document.querySelector("#save-string");
+const saveStatus = document.querySelector("#save-status");
+
+function exportDailyProgress() {
+  return savePrefix + btoa(JSON.stringify(dailyProgress));
+}
+
+function decodeDailyProgress(text) {
+  const input = text.trim();
+  if (!input.startsWith(savePrefix)) throw new Error("This is not a supported Trio save.");
+  if (input.length > maxSaveLength) throw new Error("This save is too large.");
+
+  const records = JSON.parse(atob(input.slice(savePrefix.length)));
+  if (!records || typeof records !== "object" || Array.isArray(records)) throw new Error("Invalid save.");
+
+  for (const [date, record] of Object.entries(records)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+        new Date(date).toISOString().slice(0, 10) !== date || !record ||
+        typeof record.completed !== "boolean" || !Array.isArray(record.sets) ||
+        record.sets.length > goal || new Set(record.sets).size !== record.sets.length) {
+      throw new Error("Invalid progress in this save.");
+    }
+    if (record.sets.length) {
+      const { solutions } = dailyPuzzle(date);
+      if (!record.sets.every(key => solutions.has(key))) {
+        throw new Error("This save contains a set that does not belong to its Daily puzzle.");
+      }
+    }
+  }
+  return records;
+}
+
+function mergeDailyProgress(records) {
+  for (const [date, record] of Object.entries(records)) {
+    const existing = dailyProgress[date];
+    const sets = [...new Set([...(existing?.sets ?? []), ...record.sets])];
+    dailyProgress[date] = {
+      sets,
+      completed: Boolean(existing?.completed || record.completed || sets.length === goal)
+    };
+  }
+}
+
+document.querySelector("#export-save").addEventListener("click", () => {
+  saveText.value = exportDailyProgress();
+  saveStatus.textContent = "Save string generated.";
+});
+
+document.querySelector("#download-save").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([exportDailyProgress()], { type: "text/plain" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "trio-daily-save.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.querySelector("#copy-save").addEventListener("click", async () => {
+  if (!saveText.value.trim()) saveText.value = exportDailyProgress();
+  try {
+    await navigator.clipboard.writeText(saveText.value);
+    saveStatus.textContent = "Save string copied.";
+  } catch {
+    saveText.focus();
+    saveText.select();
+    saveStatus.textContent = "Text selected. Use your browser’s Copy command.";
+  }
+});
+
+document.querySelector("#open-save").addEventListener("change", async event => {
+  const input = event.target;
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    if (file.size > maxSaveLength) throw new Error("This save is too large.");
+    saveText.value = await file.text();
+    saveStatus.textContent = "File loaded. Select Import progress to apply it.";
+  } catch {
+    saveStatus.textContent = file.size > maxSaveLength ? "This save is too large." : "Could not read the save file.";
+  } finally {
+    input.value = "";
+  }
+});
+
+document.querySelector("#import-save").addEventListener("click", () => {
+  if (dealing) {
+    saveStatus.textContent = "Wait for the board to finish changing, then try again.";
+    return;
+  }
+  let records;
+  try {
+    records = decodeDailyProgress(saveText.value);
+  } catch (error) {
+    saveStatus.textContent = error instanceof SyntaxError || error.name === "InvalidCharacterError"
+      ? "Could not read this Trio save." : error.message;
+    return;
+  }
+
+  mergeDailyProgress(records);
+  const saved = writeStorage(progressKey, dailyProgress);
+  if (mode === "daily" && Object.hasOwn(records, activeDate)) startPuzzle(puzzle);
+  saveStatus.textContent = saved ? "Daily progress imported." :
+    "Progress imported for this visit. Browser storage is unavailable.";
+});
 
 function isComplete() {
   return mode === "deck" ? puzzle.solutions.size === 0 : found.size === goal;
@@ -454,8 +579,8 @@ function chooseCard(card, button) {
 }
 
 function finishDeckTurn(trio) {
-  const remaining = puzzle.cards.filter(card => !trio.includes(card));
-  const solutions = dealDeckBoard(remaining, puzzle.stock);
+  const buttons = new Map(puzzle.cards.map((card, index) => [card, board.children[index]]));
+  const { cards: remaining, solutions } = advanceDeckBoard(puzzle.cards, trio, puzzle.stock);
   const complete = solutions.size === 0;
   playSetSound(complete);
   dealing = true;
@@ -464,7 +589,19 @@ function finishDeckTurn(trio) {
   setTimeout(() => {
     puzzle.cards = remaining;
     puzzle.solutions = solutions;
-    board.replaceChildren(...remaining.map(makeCard));
+    board.replaceChildren(...remaining.map((card, index) => {
+      const button = buttons.get(card);
+      if (!button) return makeCard(card, index);
+      if (Number(button.dataset.cardIndex) !== index) renderCard(button, card, index);
+      return button;
+    }));
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      remaining.forEach((card, index) => {
+        if (!buttons.has(card)) board.children[index].animate(
+          [{ opacity: 0.3 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }
+        );
+      });
+    }
     updateBlockedCard();
     updateProgress();
     dealing = false;
@@ -526,7 +663,6 @@ function startPuzzle(nextPuzzle, cardsAlreadyRendered = false, restore = true, s
     slot.setAttribute("aria-hidden", "true");
     return slot;
   }));
-  puzzleBoard.classList.remove("complete");
   confetti.replaceChildren();
   if (!cardsAlreadyRendered) board.replaceChildren(...puzzle.cards.map(makeCard));
   const savedSets = restore ? (activeDate ? dailyProgress[activeDate]?.sets : savedSession) : [];
@@ -540,7 +676,7 @@ function startPuzzle(nextPuzzle, cardsAlreadyRendered = false, restore = true, s
       }
     }
   }
-  if (isComplete()) puzzleBoard.classList.add("complete");
+  puzzleBoard.classList.toggle("complete", isComplete());
   updateBlockedCard();
   resetHint();
   updateProgress();
@@ -637,17 +773,52 @@ for (const [key, preset] of Object.entries(presets)) {
   appearance.append(option);
 }
 
-const navigation = document.querySelectorAll("[data-view]");
-for (const button of navigation) {
-  button.addEventListener("click", () => {
-    for (const item of navigation) {
-      const active = item === button;
-      document.getElementById(item.dataset.view).hidden = !active;
-      if (active) item.setAttribute("aria-current", "page");
-      else item.removeAttribute("aria-current");
-    }
-    window.scrollTo(0, 0);
+document.querySelector("#home").addEventListener("click", () => window.scrollTo(0, 0));
+for (const button of document.querySelectorAll("[data-dialog]")) {
+  const dialog = document.getElementById(button.dataset.dialog);
+  button.addEventListener("click", () => dialog.showModal());
+}
+
+for (const dialog of document.querySelectorAll("dialog.overlay")) {
+  function onBackdrop(event) {
+    const bounds = dialog.getBoundingClientRect();
+    return event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom);
+  }
+
+  let startedOutside = false;
+  dialog.addEventListener("pointerdown", event => { startedOutside = onBackdrop(event); });
+  dialog.addEventListener("click", event => {
+    if (startedOutside && onBackdrop(event)) dialog.close();
+    startedOutside = false;
   });
+}
+
+async function transitionGame(update) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    update();
+    return;
+  }
+
+  dealing = true;
+  board.inert = true;
+  const outgoing = gameContent.animate(
+    [{ opacity: 1 }, { opacity: 0.15 }], { duration: 100, easing: "ease-in", fill: "forwards" }
+  );
+  try {
+    await outgoing.finished.catch(() => {});
+    update();
+    const incoming = gameContent.animate([
+      { opacity: 0.15, transform: "translateY(3px)" },
+      { opacity: 1, transform: "none" }
+    ], { duration: 175, easing: "ease-out" });
+    outgoing.cancel();
+    await incoming.finished.catch(() => {});
+  } finally {
+    outgoing.cancel();
+    board.inert = false;
+    dealing = false;
+  }
 }
 
 async function animateDeal(nextPuzzle) {
@@ -691,9 +862,17 @@ async function replacePuzzle(nextPuzzle, dateKey) {
     dealing = true;
     board.inert = true;
     newPuzzle.setAttribute("aria-disabled", "true");
+    const foundExit = foundPanel.animate(
+      [{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-in", fill: "forwards" }
+    );
+    const saved = dateKey ? dailyProgress[dateKey]?.sets : [];
+    const restoredCount = new Set(Array.isArray(saved) ? saved.filter(key => nextPuzzle.solutions.has(key)) : []).size;
+    puzzleBoard.classList.toggle("complete", restoredCount === goal);
     try {
       startPuzzle(nextPuzzle, await animateDeal(nextPuzzle));
+      foundPanel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 190, easing: "ease-out" });
     } finally {
+      foundExit.cancel();
       dealing = false;
       board.inert = false;
       newPuzzle.removeAttribute("aria-disabled");
@@ -764,20 +943,22 @@ modeSwitch.addEventListener("change", event => {
   }
   if (choice === mode) return;
 
-  if (mode !== "daily") sessions.set(mode, { puzzle, sets: [...found] });
-  mode = choice;
-  activeDate = mode === "daily" ? dailyDate : undefined;
-  const saved = sessions.get(mode);
-  const next = activeDate ? dailyPuzzle(activeDate) : saved?.puzzle ??
-    (mode === "deck" ? startDeckRun() : generatePuzzle());
-  updateModeControls();
-  startPuzzle(next, false, true, saved?.sets);
-  document.querySelector('[data-view="game"]').click();
+  transitionGame(() => {
+    if (mode !== "daily") sessions.set(mode, { puzzle, sets: [...found] });
+    mode = choice;
+    modeSwitch.querySelector(`[value="${mode}"]`).checked = true;
+    activeDate = mode === "daily" ? dailyDate : undefined;
+    const saved = sessions.get(mode);
+    const next = activeDate ? dailyPuzzle(activeDate) : saved?.puzzle ??
+      (mode === "deck" ? startDeckRun() : generatePuzzle());
+    updateModeControls();
+    startPuzzle(next, false, true, saved?.sets);
+  });
 });
 
 newPuzzle.addEventListener("click", () => {
   if (dealing || mode === "daily") return;
-  if (mode === "deck") startPuzzle(startDeckRun());
+  if (mode === "deck") transitionGame(() => startPuzzle(startDeckRun()));
   else replacePuzzle(generatePuzzle(puzzle.cards));
 });
 replayPuzzle.addEventListener("click", () => {

@@ -12,14 +12,14 @@
   <main>
     <header>
       <nav aria-label="Trio">
-        <button class="brand" type="button" data-view="game" aria-controls="game" aria-current="page" aria-label="Trio game">
+        <button class="brand" type="button" id="home" aria-label="Trio game">
           <img class="brand-mark" src="logo.svg" width="28" height="28" alt=""> Trio
         </button>
         <div class="nav-actions">
-          <button type="button" data-view="settings" aria-controls="settings" aria-label="Settings" title="Settings">
+          <button type="button" data-dialog="settings" aria-controls="settings" aria-haspopup="dialog" aria-label="Settings" title="Settings">
             <span aria-hidden="true">⚙</span>
           </button>
-          <button type="button" data-view="help" aria-controls="help" aria-label="How to play" title="How to play">
+          <button type="button" data-dialog="help" aria-controls="help" aria-haspopup="dialog" aria-label="How to play" title="How to play">
             <span aria-hidden="true">?</span>
           </button>
         </div>
@@ -80,19 +80,47 @@
         </section>
       </div>
     </section>
-    <section id="settings" class="view secondary-view" aria-labelledby="settings-title" hidden>
-      <h1 id="settings-title">Settings</h1>
+    <dialog id="settings" class="overlay content-dialog" aria-labelledby="settings-title">
+      <div class="dialog-heading">
+        <h1 id="settings-title">Settings</h1>
+        <form method="dialog"><button type="submit" class="icon-button" aria-label="Close settings">×</button></form>
+      </div>
       <fieldset class="appearance">
         <legend>Card preset</legend>
         <div id="appearance" class="preset-options"></div>
       </fieldset>
-      <label class="shortcut-setting">
-        <input id="cheat-hotkey" type="checkbox">
-        <span>Enable cheat shortcut (<kbd>S</kbd> solves one set)</span>
-      </label>
-    </section>
-    <section id="help" class="view secondary-view" aria-labelledby="help-title" hidden>
-      <h1 id="help-title">How to play</h1>
+      <section class="save-settings" aria-labelledby="save-title">
+        <h2 id="save-title">Transfer Daily progress</h2>
+        <p>Export your Daily progress as text, or import a save from another browser. Import merges with the progress already here.</p>
+        <div class="save-actions">
+          <button type="button" id="export-save">Generate save</button>
+          <button type="button" id="download-save">Download .txt</button>
+        </div>
+        <label for="save-string">Save string</label>
+        <textarea id="save-string" rows="3" spellcheck="false" autocapitalize="off"></textarea>
+        <div class="save-actions">
+          <button type="button" id="copy-save">Copy text</button>
+          <label class="save-file">
+            Open .txt file
+            <input type="file" id="open-save" accept=".txt,text/plain">
+          </label>
+          <button type="button" id="import-save">Import progress</button>
+        </div>
+        <p id="save-status" role="status"></p>
+      </section>
+      <details class="dev-settings">
+        <summary>Dev mode</summary>
+        <label class="shortcut-setting">
+          <input id="cheat-hotkey" type="checkbox">
+          <span>Enable cheat shortcut (<kbd>S</kbd> solves one set)</span>
+        </label>
+      </details>
+    </dialog>
+    <dialog id="help" class="overlay content-dialog" aria-labelledby="help-title">
+      <div class="dialog-heading">
+        <h1 id="help-title">How to play</h1>
+        <form method="dialog"><button type="submit" class="icon-button" aria-label="Close how to play">×</button></form>
+      </div>
       <p>Pick three cards. Check number, shading, color, and shape separately. For each feature, all three values must match or all three must differ. If exactly two cards match on any feature, the trio fails.</p>
       <h2>Change one feature</h2>
       <p>In each example, the other three features stay the same.</p>
@@ -109,11 +137,11 @@
         <p>Trio is inspired by Marsha Jean Falco’s card game SET®. It turns the original matching rule into a solo challenge with six sets to find on a fixed board.</p>
         <p>Trio has no affiliation with PlayMonster. <a href="https://playmonster.com/product/set/">Explore the original SET game</a>.</p>
       </section>
-    </section>
-    <dialog id="calendar" aria-labelledby="calendar-title">
+    </dialog>
+    <dialog id="calendar" class="overlay" aria-labelledby="calendar-title">
       <div class="calendar-header">
         <h2 id="calendar-title">Daily puzzles</h2>
-        <form method="dialog"><button type="submit" aria-label="Close calendar">×</button></form>
+        <form method="dialog"><button type="submit" class="icon-button" aria-label="Close calendar">×</button></form>
       </div>
       <div class="calendar-header">
         <button id="calendar-prev" type="button" aria-label="Previous month">‹</button>
